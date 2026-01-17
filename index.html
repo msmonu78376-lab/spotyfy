@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sportify - Your Favourite Music Is Herek</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* music wallpaper background — place the image file in the project root */
+        body {
+            background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('84o4.gif');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #fff;
+        }
+
+        /* translucent containers for readability */
+        .container {
+            background: rgba(0,0,0,0.36);
+            padding: 16px;
+            border-radius: 8px;
+            margin: 24px;
+        }
+
+        .songBanner, .Bottom {
+            background: rgba(255,255,255,0.04);
+            border-radius: 6px;
+        }
+
+        #nowPlaying {
+            backdrop-filter: blur(4px);
+            background: rgba(0,0,0,0.45);
+            padding: 8px 10px;
+            border-radius: 6px;
+            color: #fff;
+        }
+
+        /* ensure progress bar is visible */
+        input[type="range"] {
+            accent-color: #1db954;
+            width: calc(100% - 32px);
+            margin: 8px 16px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li class="brand"><img src="download.png" alt="Sportify">Sportify</li>
+            <li>Home</li>
+            <li>About</li>
+        </ul>
+    </nav>
+
+    <div class="container">
+<h1>Best of NCS Copyright Sounds</h1>
+<div class="songList"></div>
+<div class="songBanner"></div>
+</div>
+
+<div class="Bottom">
+<!-- progress bar (value updated by script) -->
+<input type="range" name="range" id="myProgressBar" min="0" max="100" value="0">
+<div class="icon">
+    <!-- fontawesome icons -->
+</div>
+</div>
+
+<!-- audio element (place song.mp3 in this folder or update src) -->
+<audio id="audio" src="Saiyaara (RaagJatt.com).mp3" preload="metadata"></audio>
+
+<!-- small now-playing UI -->
+<div id="nowPlaying" style="position:fixed;bottom:72px;left:16px;display:flex;align-items:center;gap:8px;">
+    <button id="playBtn">Play</button>
+    <span id="trackTitle">No track</span>
+    <span id="time">0:00 / 0:00</span>
+</div>
+
+<script src="Script.js"></script>
+
+<script>
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const progress = document.getElementById('myProgressBar');
+    const title = document.getElementById('trackTitle');
+    const timeDisplay = document.getElementById('time');
+
+    // update title from src
+    audio.addEventListener('loadedmetadata', () => {
+        const parts = audio.src.split('/').pop();
+        title.textContent = parts || 'Unknown';
+        updateTimeDisplay();
+    });
+
+    function formatTime(s) {
+        if (!isFinite(s)) return '0:00';
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60).toString().padStart(2, '0');
+        return `${m}:${sec}`;
+    }
+
+    function updateTimeDisplay() {
+        const cur = formatTime(audio.currentTime);
+        const dur = formatTime(audio.duration);
+        timeDisplay.textContent = `${cur} / ${dur}`;
+    }
+
+    // play / pause toggle
+    playBtn.addEventListener('click', () => {
+        if (audio.paused) {
+            audio.play();
+            playBtn.textContent = 'Pause';
+        } else {
+            audio.pause();
+            playBtn.textContent = 'Play';
+        }
+    });
+
+    // update progress as audio plays
+    audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+            progress.value = (audio.currentTime / audio.duration) * 100;
+            updateTimeDisplay();
+        }
+    });
+
+    // seek when user moves progress
+    let isSeeking = false;
+    progress.addEventListener('input', () => {
+        if (!audio.duration) return;
+        isSeeking = true;
+        audio.currentTime = (progress.value / 100) * audio.duration;
+    });
+    progress.addEventListener('change', () => { isSeeking = false; });
+
+    // reset when ended
+    audio.addEventListener('ended', () => {
+        playBtn.textContent = 'Play';
+        progress.value = 0;
+        updateTimeDisplay();
+    });
+</script>
+</body>
+</html>
